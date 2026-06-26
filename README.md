@@ -1,75 +1,200 @@
-# 个人博客系统
+<div align="center">
 
-一个基于 Node.js + Express 的轻量级个人博客，使用本地 JSON 文件存储数据，无需数据库。
+# 📝 Personal Blog
 
-## 功能特性
+### A Lightweight Blog System Built with Node.js
 
-- 文章管理：支持 Markdown 编辑、置顶、精选
-- 标签与分类：灵活的文章归类
-- 评论系统：访客可评论，管理员可审核删除
-- 友情链接：管理博主的友链
-- 图片上传：文章封面和正文配图
-- 站点配置：自定义网站名称、描述、头像等
-- SEO 支持：自动生成 Sitemap 和 RSS 订阅源
-- 后台管理：登录后可管理所有内容
+[![Node.js](https://img.shields.io/badge/Node.js-v16+-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
+[![Express](https://img.shields.io/badge/Express-v4.18-000000?style=flat-square&logo=express&logoColor=white)](https://expressjs.com)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
-## 技术栈
+[**Live Demo**](http://localhost:3000) · [**Report Bug**](https://github.com/Collapsar0125/blog/issues) · [**Request Feature**](https://github.com/Collapsar0125/blog/issues)
 
-- 后端：Node.js + Express
-- 存储：本地 JSON 文件
-- 前端：原生 HTML/CSS/JS
+</div>
 
-## 快速开始
+---
+
+## ✨ Features
+
+<table>
+<tr>
+<td width="50%">
+
+**📝 Content Management**
+- Markdown editor with live preview
+- Pin & feature important posts
+- Tag & category system
+- Cover image support
+
+</td>
+<td width="50%">
+
+**💬 Social Features**
+- Visitor comments
+- Friend links page
+- View counter
+- RSS & Sitemap
+
+</td>
+</tr>
+<tr>
+<td>
+
+**🔐 Admin Panel**
+- Secure login system
+- Post CRUD operations
+- Comment moderation
+- Site configuration
+
+</td>
+<td>
+
+**💾 Storage**
+- No database required
+- JSON file storage
+- Auto data backup
+- Easy migration
+
+</td>
+</tr>
+</table>
+
+## 🚀 Quick Start
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) 16 or higher
+- npm or yarn
+
+### Installation
 
 ```bash
-# 安装依赖
+# Clone the repository
+git clone https://github.com/Collapsar0125/blog.git
+
+# Navigate to project directory
+cd blog
+
+# Install dependencies
 npm install
 
-# 启动服务
+# Start the server
 npm start
 ```
 
-访问 http://localhost:3000
+Open [http://localhost:3000](http://localhost:3000) in your browser 🎉
 
-## 默认账号
+## 🔑 Default Credentials
 
-- 用户名：zy
-- 密码：123
+| Field | Value |
+|-------|-------|
+| Username | `zy` |
+| Password | `123` |
 
-> 首次使用请修改 `server.js` 中的 `AUTH_USER` 和 `AUTH_PASS`
+> ⚠️ **Important**: Change the default credentials in `server.js` before deploying to production!
 
-## 项目结构
+## 📂 Project Structure
 
 ```
 blog/
-├── server.js          # 后端入口
-├── public/            # 前端静态文件
-│   ├── index.html     # 首页
-│   ├── post.html      # 文章详情
-│   ├── admin.html     # 后台管理
-│   ├── login.html     # 登录页
-│   └── friends.html   # 友链页
-├── data/              # 数据存储目录
-└── package.json
+├── 📄 server.js            # Express server & API routes
+├── 📦 package.json         # Dependencies
+│
+├── 📁 public/              # Frontend assets
+│   ├── 🏠 index.html       # Homepage
+│   ├── 📄 post.html        # Single post view
+│   ├── 🔐 login.html       # Login page
+│   ├── ⚙️ admin.html       # Admin dashboard
+│   ├── 👥 friends.html     # Friend links
+│   ├── 🎨 css/             # Stylesheets
+│   ├── 📜 js/              # JavaScript files
+│   └── 📸 uploads/         # Uploaded images
+│
+└── 📁 data/                # Application data (auto-created)
+    ├── 📝 posts/           # Blog posts (JSON)
+    ├── 💬 comments/        # Comments (JSON)
+    ├── 👥 friends.json     # Friend links
+    └── ⚙️ config.json      # Site configuration
 ```
 
-## API 接口
+## 📡 API Reference
 
-| 接口 | 方法 | 说明 |
-|------|------|------|
-| `/api/posts` | GET | 获取文章列表 |
-| `/api/posts/:id` | GET | 获取文章详情 |
-| `/api/posts` | POST | 创建文章 |
-| `/api/posts/:id` | PUT | 更新文章 |
-| `/api/posts/:id` | DELETE | 删除文章 |
-| `/api/comments/:postId` | GET/POST | 获取/发表评论 |
-| `/api/tags` | GET | 获取标签列表 |
-| `/api/categories` | GET | 获取分类列表 |
-| `/api/friends` | GET/POST | 获取/添加友链 |
-| `/api/login` | POST | 登录 |
-| `/sitemap.xml` | GET | 站点地图 |
-| `/feed.xml` | GET | RSS 订阅 |
+<details>
+<summary><strong>📝 Posts</strong></summary>
 
-## 许可
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| `GET` | `/api/posts` | List all posts | ❌ |
+| `GET` | `/api/posts/:id` | Get single post | ❌ |
+| `POST` | `/api/posts` | Create post | ✅ |
+| `PUT` | `/api/posts/:id` | Update post | ✅ |
+| `DELETE` | `/api/posts/:id` | Delete post | ✅ |
 
-MIT
+**Query Parameters for GET /api/posts:**
+- `page` - Page number (default: 1)
+- `limit` - Items per page (default: 10)
+- `tag` - Filter by tag
+- `category` - Filter by category
+- `search` - Search in title & content
+
+</details>
+
+<details>
+<summary><strong>💬 Comments</strong></summary>
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| `GET` | `/api/comments/:postId` | Get comments | ❌ |
+| `POST` | `/api/comments/:postId` | Add comment | ❌ |
+| `DELETE` | `/api/comments/:postId/:id` | Delete comment | ✅ |
+
+</details>
+
+<details>
+<summary><strong>👥 Friends</strong></summary>
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| `GET` | `/api/friends` | List friends | ❌ |
+| `POST` | `/api/friends` | Add friend | ✅ |
+| `PUT` | `/api/friends/:id` | Update friend | ✅ |
+| `DELETE` | `/api/friends/:id` | Remove friend | ✅ |
+
+</details>
+
+<details>
+<summary><strong>⚙️ Other</strong></summary>
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| `POST` | `/api/login` | Login | ❌ |
+| `POST` | `/api/logout` | Logout | ❌ |
+| `GET` | `/api/config` | Get site config | ❌ |
+| `PUT` | `/api/config` | Update config | ✅ |
+| `GET` | `/api/tags` | List all tags | ❌ |
+| `GET` | `/api/categories` | List all categories | ❌ |
+| `GET` | `/sitemap.xml` | SEO sitemap | ❌ |
+| `GET` | `/feed.xml` | RSS feed | ❌ |
+
+</details>
+
+## 🛠️ Built With
+
+- **Backend**: [Express.js](https://expressjs.com/) - Fast, unopinionated web framework
+- **Markdown**: [Marked](https://github.com/markedjs/marked) - Markdown parser
+- **File Upload**: [Multer](https://github.com/expressjs/multer) - Multipart form handling
+- **UUID**: [uuid](https://github.com/uuidjs/uuid) - Unique ID generation
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+---
+
+<div align="center">
+
+**Made with ❤️ by [Collapsar0125](https://github.com/Collapsar0125)**
+
+If this project helps you, please consider giving it a ⭐
+
+</div>
