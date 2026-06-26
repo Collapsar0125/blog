@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文章详情</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <a href="/" class="site-title" id="siteTitle">📝 博客</a>
+            <nav>
+                <a href="/">首页</a>
+                <a href="/friends.html">友链</a>
+                <a href="/admin.html">管理</a>
+                <div class="theme-toggle" onclick="toggleTheme()" title="切换主题">
+                    <span class="icon" id="themeIcon">☀️</span>
+                    <div class="toggle-track">
+                        <div class="toggle-knob"></div>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="post-detail" id="postDetail">
+                <a href="/" class="back-link">← 返回首页</a>
+                <div id="postContent">
+                    <div class="skeleton" style="height:40px;width:60%;margin-bottom:16px"></div>
+                    <div class="skeleton" style="height:20px;width:40%;margin-bottom:32px"></div>
+                    <div class="skeleton" style="height:200px;width:100%;margin-bottom:16px"></div>
+                    <div class="skeleton" style="height:16px;width:100%;margin-bottom:8px"></div>
+                    <div class="skeleton" style="height:16px;width:90%;margin-bottom:8px"></div>
+                    <div class="skeleton" style="height:16px;width:95%"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer" id="footer">
+        <div class="container">© 2026 个人博客</div>
+    </footer>
+
+    <script src="/js/main.js"></script>
+    <script>
+        const postId = new URLSearchParams(window.location.search).get('id');
+
+        async function loadPost() {
+            if (!postId) {
+                window.location.href = '/';
+                return;
+            }
+            try {
+                const res = await fetch(`/api/posts/${postId}`);
+                if (!res.ok) throw new Error('文章不存在');
+                const post = await res.json();
+                document.title = post.title + ' - ' + document.title;
+
+                const tagsHtml = post.tags && post.tags.length > 0
+                    ? post.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')
+                    : '';
+
+                document.getElementById('postContent').innerHTML = `
+                    ${post.coverImage ? `<img class="post-detail-cover" src="${escapeHtml(post.coverImage)}" alt="${escapeHtml(post.title)}" onerror="this.style.display='none'">` : ''}
+                    <h1>${escapeHtml(post.title)}</h1>
+                    <div class="meta">
+                        <span>发布于 ${formatDate(post.createdAt)}</span>
+                        ${post.updatedAt !== post.createdAt ? `<span>更新于 ${formatDate(post.updatedAt)}</span>` : ''}
+                        ${post.views ? `<span>👁 ${post.views}</span>` : ''}
+                        ${post.category ? `<span class="category-inline">${escapeHtml(post.category)}</span>` : ''}
+                        ${tagsHtml}
+                    </div>
+                    <div class="content">${post.htmlContent}</div>
+                    <div class="post-actions">
+                        <button class="edit-btn" onclick="window.location.href='/admin.html?edit=${postId}'">编辑</button>
+                        <button class="delete-btn" onclick="deletePost('${postId}')">删除</button>
+                    </div>
+                    <div class="comments-section" id="commentsSection">
+                        <h2>评论</h2>
+                        <div class="comment-form">
+                            <div class="form-row">
+                                <input type="text" id="commentAuthor" placeholder="昵称 *" required>
+                                <input type="email" id="commentEmail" placeholder="邮箱（可选）">
+                            </div>
+                            <textarea id="commentContent" placeholder="写下你的评论..." required></textarea>
+                            <button onclick="submitComment()" id="commentSubmitBtn">发表评论</button>
+                        </div>
+                        <div id="commentsList"></div>
+                    </div>
+                `;
+
+                loadComments();
+            } catch (e) {
+                document.getElementById('postContent').innerHTML = `
+                    <div class="empty-state">
+                        <h2>文章不存在</h2>
+                        <p>您访问的文章可能已被删除</p>
+                        <a href="/">返回首页</a>
+                    </div>`;
+            }
+        }
+
+        async function loadComments() {
+            if (!postId) return;
+            try {
+                const res = await fetch(`/api/comments/${postId}`);
+                const comments = await res.json();
+                const list = document.getElementById('commentsList');
+                if (comments.length === 0) {
+                    list.innerHTML = '<div class="comments-empty">暂无评论，来抢沙发吧！</div>';
+                    return;
+                }
+                const token = localStorage.getItem('auth_token');
+                list.innerHTML = comments.map(c => {
+                    const initial = (c.author || '?')[0].toUpperCase();
+                    return `
+                        <div class="comment-item">
+                            <div class="comment-avatar">${initial}</div>
+                            <div class="comment-body">
+                                <div class="comment-header">
+                                    <span class="comment-author">${escapeHtml(c.author)}</span>
+                                    <span class="comment-date">${formatDate(c.createdAt)}</span>
+                                    ${token ? `<button class="comment-delete" onclick="deleteComment('${c.id}')">删除</button>` : ''}
+                                </div>
+                                <div class="comment-content">${escapeHtml(c.content).replace(/\n/g, '<br>')}</div>
+                            </div>
+                        </div>`;
+                }).join('');
+            } catch (e) {
+                console.error('加载评论失败', e);
+            }
+        }
+
+        async function submitComment() {
+            const author = document.getElementById('commentAuthor').value.trim();
+            const email = document.getElementById('commentEmail').value.trim();
+            const content = document.getElementById('commentContent').value.trim();
+            const btn = document.getElementById('commentSubmitBtn');
+
+            if (!author) { alert('请输入昵称'); return; }
+            if (!content) { alert('请输入评论内容'); return; }
+
+            btn.disabled = true;
+            btn.textContent = '发表中...';
+
+            try {
+                const res = await fetch(`/api/comments/${postId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ author, email, content })
+                });
+                if (res.ok) {
+                    document.getElementById('commentAuthor').value = '';
+                    document.getElementById('commentEmail').value = '';
+                    document.getElementById('commentContent').value = '';
+                    loadComments();
+                } else {
+                    const data = await res.json();
+                    alert(data.error || '发表失败');
+                }
+            } catch (e) {
+                alert('网络错误，请重试');
+            }
+
+            btn.disabled = false;
+            btn.textContent = '发表评论';
+        }
+
+        async function deleteComment(commentId) {
+            if (!confirm('确定删除这条评论吗？')) return;
+            const token = localStorage.getItem('auth_token');
+            if (!token) { window.location.href = '/login.html'; return; }
+            try {
+                await fetch(`/api/comments/${postId}/${commentId}`, {
+                    method: 'DELETE',
+                    headers: { 'X-Auth-Token': token }
+                });
+                loadComments();
+            } catch (e) {
+                alert('删除失败');
+            }
+        }
+
+        async function deletePost(id) {
+            if (!confirm('确定要删除这篇文章吗？此操作不可恢复。')) return;
+            const token = localStorage.getItem('auth_token');
+            if (!token) { window.location.href = '/login.html'; return; }
+            try {
+                await fetch(`/api/posts/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'X-Auth-Token': token }
+                });
+                window.location.href = '/';
+            } catch (e) {
+                alert('删除失败');
+            }
+        }
+
+        loadConfig();
+        loadPost();
+    </script>
+</body>
+</html>

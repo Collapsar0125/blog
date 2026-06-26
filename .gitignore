@@ -1,0 +1,7 @@
+node_modules/
+data/posts/
+data/comments/
+data/config.json
+data/friends.json
+public/uploads/
+*.log

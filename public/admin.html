@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>后台管理</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+                <a href="/" class="site-title" id="siteTitle">📝 博客</a>
+            <nav>
+                <a href="/">首页</a>
+                <a href="/admin.html" class="active">管理</a>
+                <button class="logout-btn" onclick="handleLogout()">退出登录</button>
+                <div class="theme-toggle" onclick="toggleTheme()" title="切换主题">
+                    <span class="icon" id="themeIcon">☀️</span>
+                    <div class="toggle-track">
+                        <div class="toggle-knob"></div>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="admin-tabs">
+                <button class="admin-tab active" onclick="switchTab('posts')">文章管理</button>
+                <button class="admin-tab" onclick="switchTab('editor')">写文章</button>
+                <button class="admin-tab" onclick="switchTab('friends')">友链管理</button>
+                <button class="admin-tab" onclick="switchTab('config')">站点设置</button>
+            </div>
+
+            <div id="tab-posts">
+                <h1 style="font-size:1.6rem;font-weight:700;margin-bottom:24px;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">文章管理</h1>
+                <div id="postsList"></div>
+            </div>
+
+            <div id="tab-editor" style="display:none;">
+                <div class="editor-page" id="editorPage">
+                    <h1 id="editorTitle">写新文章</h1>
+                    <div class="editor-form">
+                        <div class="form-group">
+                            <label>文章标题</label>
+                            <input type="text" class="title-input" id="postTitle" placeholder="输入文章标题...">
+                        </div>
+
+                        <div class="form-group">
+                            <label>文章摘要</label>
+                            <input type="text" id="postSummary" placeholder="简短描述文章内容（可选，留空自动生成）">
+                        </div>
+
+                        <div class="form-group">
+                            <label>分类</label>
+                            <input type="text" id="postCategory" placeholder="如：技术、生活、随笔（可选）">
+                        </div>
+
+                        <div class="form-group">
+                            <label>标签</label>
+                            <div class="tag-input-area" id="tagInputArea" onclick="document.getElementById('tagInput').focus()">
+                                <input type="text" id="tagInput" placeholder="输入标签后按回车添加">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>封面图片 URL（可选）</label>
+                            <input type="text" id="postCover" placeholder="https://example.com/image.jpg">
+                        </div>
+
+                        <div class="form-group">
+                            <label>图片上传</label>
+                            <div style="display:flex;gap:8px;align-items:center;">
+                                <input type="file" id="imageUpload" accept="image/*" style="display:none;" onchange="uploadImage()">
+                                <button type="button" onclick="document.getElementById('imageUpload').click()" style="padding:8px 16px;border:2px solid var(--border);border-radius:var(--radius-sm);background:var(--card-bg);color:var(--text);cursor:pointer;font-size:0.9rem;">选择图片上传</button>
+                                <span id="uploadStatus" style="font-size:0.85rem;color:var(--text-secondary);"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="postPublished" checked> 发布文章
+                            </label>
+                        </div>
+
+                        <div class="form-group" style="display:flex;gap:16px;">
+                            <label>
+                                <input type="checkbox" id="postSticky"> 置顶
+                            </label>
+                            <label>
+                                <input type="checkbox" id="postFeatured"> 精选
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label>文章内容（支持 Markdown）</label>
+                            <div class="content-editor">
+                                <textarea id="postContent" placeholder="在这里写你的文章...&#10;&#10;支持 Markdown 语法：&#10;# 标题&#10;**粗体** *斜体*&#10;- 列表&#10;> 引用&#10;```代码块```"></textarea>
+                                <div class="preview-pane" id="previewPane">
+                                    <p style="color: var(--text-secondary);">预览区域</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="editor-actions">
+                            <button class="cancel-btn" onclick="cancelEdit()">取消</button>
+                            <button class="save-btn" onclick="savePost()">保存文章</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-friends" style="display:none;">
+                <h1 style="font-size:1.6rem;font-weight:700;margin-bottom:24px;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">友链管理</h1>
+                <div style="margin-bottom:24px;padding:24px;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);">
+                    <h3 style="font-size:1.1rem;font-weight:600;margin-bottom:16px;">添加友链</h3>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+                        <input type="text" id="friendName" placeholder="名称" style="padding:10px 14px;border:2px solid var(--border);border-radius:var(--radius-sm);font-size:0.95rem;background:var(--card-bg);color:var(--text);outline:none;">
+                        <input type="text" id="friendUrl" placeholder="链接" style="padding:10px 14px;border:2px solid var(--border);border-radius:var(--radius-sm);font-size:0.95rem;background:var(--card-bg);color:var(--text);outline:none;">
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+                        <input type="text" id="friendAvatar" placeholder="头像URL（可选）" style="padding:10px 14px;border:2px solid var(--border);border-radius:var(--radius-sm);font-size:0.95rem;background:var(--card-bg);color:var(--text);outline:none;">
+                        <input type="text" id="friendDesc" placeholder="描述（可选）" style="padding:10px 14px;border:2px solid var(--border);border-radius:var(--radius-sm);font-size:0.95rem;background:var(--card-bg);color:var(--text);outline:none;">
+                    </div>
+                    <button onclick="addFriend()" style="padding:10px 24px;background:var(--gradient);color:white;border:none;border-radius:var(--radius-sm);font-size:0.95rem;font-weight:600;cursor:pointer;">添加</button>
+                </div>
+                <div id="friendsList"></div>
+            </div>
+
+            <div id="tab-config" style="display:none;">
+                <div class="config-section">
+                    <h1>站点设置</h1>
+                    <div class="config-form">
+                        <div class="form-group">
+                            <label>站点名称</label>
+                            <input type="text" id="configSiteName" placeholder="我的博客">
+                        </div>
+                        <div class="form-group">
+                            <label>站点描述</label>
+                            <input type="text" id="configSiteDesc" placeholder="一个简单的个人博客">
+                        </div>
+                        <div class="form-group">
+                            <label>作者</label>
+                            <input type="text" id="configAuthor" placeholder="博主">
+                        </div>
+                        <div class="form-group">
+                            <label>站点 URL（用于 sitemap/RSS）</label>
+                            <input type="text" id="configSiteUrl" placeholder="https://example.com">
+                        </div>
+                        <div class="form-group">
+                            <label>页脚文字</label>
+                            <input type="text" id="configFooter" placeholder="© 2026 个人博客">
+                        </div>
+                        <button onclick="saveConfig()" class="save-btn" style="padding:12px 28px;background:var(--gradient);color:white;border:none;border-radius:var(--radius-sm);font-size:1rem;font-weight:600;cursor:pointer;align-self:flex-start;">保存设置</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer" id="footer">
+        <div class="container">© 2026 个人博客</div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="/js/main.js"></script>
+    <script>
+        (function() {
+            const saved = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = saved || (prefersDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+            const icon = document.getElementById('themeIcon');
+            if (icon) icon.textContent = theme === 'dark' ? '🌙' : '☀️';
+        })();
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            const icon = document.getElementById('themeIcon');
+            if (icon) icon.textContent = next === 'dark' ? '🌙' : '☀️';
+            localStorage.setItem('theme', next);
+        }
+
+        let editingId = null;
+        let tags = [];
+
+        function getToken() { return localStorage.getItem('auth_token'); }
+
+        function authHeaders() {
+            return { 'Content-Type': 'application/json', 'X-Auth-Token': getToken() || '' };
+        }
+
+        async function checkAuth() {
+            const token = getToken();
+            if (!token) { window.location.href = '/login.html'; return false; }
+            try {
+                const res = await fetch('/api/auth/check', { headers: { 'X-Auth-Token': token } });
+                const data = await res.json();
+                if (!data.authenticated) { window.location.href = '/login.html'; return false; }
+                return true;
+            } catch (e) { window.location.href = '/login.html'; return false; }
+        }
+
+        async function handleLogout() {
+            await fetch('/api/logout', { method: 'POST', headers: { 'X-Auth-Token': getToken() || '' } });
+            localStorage.removeItem('auth_token');
+            window.location.href = '/login.html';
+        }
+
+        function switchTab(tab) {
+            const tabs = document.querySelectorAll('.admin-tab');
+            const tabNames = ['posts', 'editor', 'friends', 'config'];
+            const idx = tabNames.indexOf(tab);
+            tabs.forEach(t => t.classList.remove('active'));
+            if (idx >= 0 && tabs[idx]) tabs[idx].classList.add('active');
+            ['posts', 'editor', 'friends', 'config'].forEach(t => {
+                document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
+            });
+            if (tab === 'posts') loadPostsManager();
+            if (tab === 'friends') loadFriendsManager();
+            if (tab === 'config') loadSiteConfig();
+        }
+
+        const tagInput = document.getElementById('tagInput');
+        const tagInputArea = document.getElementById('tagInputArea');
+        const postContent = document.getElementById('postContent');
+        const previewPane = document.getElementById('previewPane');
+
+        tagInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const val = tagInput.value.trim();
+                if (val && !tags.includes(val)) {
+                    tags.push(val);
+                    renderTags();
+                }
+                tagInput.value = '';
+            }
+        });
+
+        tagInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && !tagInput.value && tags.length > 0) {
+                tags.pop();
+                renderTags();
+            }
+        });
+
+        function renderTags() {
+            const existing = tagInputArea.querySelectorAll('.tag-item');
+            existing.forEach(el => el.remove());
+            tags.forEach((t, i) => {
+                const el = document.createElement('span');
+                el.className = 'tag-item';
+                el.innerHTML = `${escapeHtml(t)} <span class="remove-tag" onclick="removeTag(${i})">×</span>`;
+                tagInputArea.insertBefore(el, tagInput);
+            });
+        }
+
+        function removeTag(index) {
+            tags.splice(index, 1);
+            renderTags();
+        }
+
+        function updatePreview() {
+            try {
+                const html = marked.parse(postContent.value || '');
+                previewPane.innerHTML = html || '<p style="color: var(--text-secondary);">预览区域</p>';
+            } catch (e) {
+                previewPane.textContent = postContent.value;
+            }
+        }
+
+        postContent.addEventListener('input', updatePreview);
+
+        async function uploadImage() {
+            const fileInput = document.getElementById('imageUpload');
+            const status = document.getElementById('uploadStatus');
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            status.textContent = '上传中...';
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const res = await fetch('/api/upload', {
+                    method: 'POST',
+                    headers: { 'X-Auth-Token': getToken() || '' },
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.url) {
+                    const md = `![${file.name}](${data.url})`;
+                    postContent.value += '\n' + md + '\n';
+                    updatePreview();
+                    status.textContent = '上传成功！已插入编辑器';
+                    setTimeout(() => { status.textContent = ''; }, 3000);
+                } else {
+                    status.textContent = '上传失败: ' + (data.error || '未知错误');
+                }
+            } catch (e) {
+                status.textContent = '上传失败，请重试';
+            }
+            fileInput.value = '';
+        }
+
+        async function loadPost() {
+            const params = new URLSearchParams(window.location.search);
+            const editId = params.get('edit');
+            if (editId) {
+                editingId = editId;
+                document.getElementById('editorTitle').textContent = '编辑文章';
+                switchTab('editor');
+                document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.admin-tab')[1].classList.add('active');
+
+                try {
+                    const res = await fetch(`/api/posts/${editId}`, {
+                        headers: { 'X-Auth-Token': getToken() || '' }
+                    });
+                    if (!res.ok) throw new Error('Not found');
+                    const post = await res.json();
+                    document.getElementById('postTitle').value = post.title;
+                    document.getElementById('postSummary').value = post.summary || '';
+                    document.getElementById('postCategory').value = post.category || '';
+                    document.getElementById('postCover').value = post.coverImage || '';
+                    document.getElementById('postPublished').checked = post.published;
+                    document.getElementById('postSticky').checked = post.sticky || false;
+                    document.getElementById('postFeatured').checked = post.featured || false;
+                    postContent.value = post.content || '';
+                    tags = post.tags || [];
+                    renderTags();
+                    updatePreview();
+                } catch (e) {
+                    alert('文章不存在');
+                    window.location.href = '/admin.html';
+                }
+            } else {
+                loadPostsManager();
+            }
+        }
+
+        function cancelEdit() {
+            editingId = null;
+            document.getElementById('editorTitle').textContent = '写新文章';
+            document.getElementById('postTitle').value = '';
+            document.getElementById('postSummary').value = '';
+            document.getElementById('postCategory').value = '';
+            document.getElementById('postCover').value = '';
+            document.getElementById('postPublished').checked = true;
+            document.getElementById('postSticky').checked = false;
+            document.getElementById('postFeatured').checked = false;
+            postContent.value = '';
+            tags = [];
+            renderTags();
+            updatePreview();
+            switchTab('posts');
+        }
+
+        async function savePost() {
+            const title = document.getElementById('postTitle').value.trim();
+            const content = postContent.value.trim();
+
+            if (!title) { alert('请输入文章标题'); return; }
+            if (!content) { alert('请输入文章内容'); return; }
+
+            const data = {
+                title,
+                content,
+                summary: document.getElementById('postSummary').value.trim(),
+                category: document.getElementById('postCategory').value.trim(),
+                tags,
+                coverImage: document.getElementById('postCover').value.trim(),
+                published: document.getElementById('postPublished').checked,
+                sticky: document.getElementById('postSticky').checked,
+                featured: document.getElementById('postFeatured').checked
+            };
+
+            try {
+                const url = editingId ? `/api/posts/${editingId}` : '/api/posts';
+                const method = editingId ? 'PUT' : 'POST';
+                const res = await fetch(url, {
+                    method,
+                    headers: authHeaders(),
+                    body: JSON.stringify(data)
+                });
+                const post = await res.json();
+                editingId = null;
+                window.location.href = `/post.html?id=${post.id}`;
+            } catch (e) {
+                alert('保存失败，请重试');
+            }
+        }
+
+        async function loadPostsManager() {
+            try {
+                const res = await fetch('/api/posts?limit=100', {
+                    headers: { 'X-Auth-Token': getToken() || '' }
+                });
+                const data = await res.json();
+                const list = document.getElementById('postsList');
+
+                if (data.posts.length === 0) {
+                    list.innerHTML = `
+                        <div class="empty-state">
+                            <h2>暂无文章</h2>
+                            <p>开始写你的第一篇博客吧！</p>
+                            <a href="javascript:void(0)" onclick="switchTab('editor')">写文章</a>
+                        </div>`;
+                    return;
+                }
+
+                list.innerHTML = data.posts.map((p, i) => `
+                    <div class="posts-manager-item" style="animation-delay:${i * 0.05}s">
+                        <div class="info">
+                            <h3>${p.sticky ? '📌 ' : ''}${p.featured ? '⭐ ' : ''}${escapeHtml(p.title)}</h3>
+                            <div class="date">${formatDate(p.createdAt)}${!p.published ? ' · 草稿' : ''}${p.category ? ' · ' + escapeHtml(p.category) : ''}${p.views ? ' · 👁 ' + p.views : ''}</div>
+                        </div>
+                        <div class="actions">
+                            <button onclick="window.location.href='/post.html?id=${p.id}'">查看</button>
+                            <button onclick="window.location.href='/admin.html?edit=${p.id}'">编辑</button>
+                            <button class="del" onclick="deletePost('${p.id}')">删除</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error('加载文章列表失败', e);
+            }
+        }
+
+        async function deletePost(id) {
+            if (!confirm('确定要删除这篇文章吗？此操作不可恢复。')) return;
+            try {
+                await fetch(`/api/posts/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'X-Auth-Token': getToken() || '' }
+                });
+                loadPostsManager();
+            } catch (e) {
+                alert('删除失败');
+            }
+        }
+
+        async function loadFriendsManager() {
+            try {
+                const res = await fetch('/api/friends');
+                const friends = await res.json();
+                const list = document.getElementById('friendsList');
+                if (friends.length === 0) {
+                    list.innerHTML = '<div class="empty-state"><h2>暂无友链</h2><p>在上方添加你的友情链接吧！</p></div>';
+                    return;
+                }
+                list.innerHTML = friends.map(f => `
+                    <div class="friends-manager-item">
+                        <div class="info">
+                            <h3>${escapeHtml(f.name)}</h3>
+                            <div class="url">${escapeHtml(f.url)}</div>
+                            ${f.description ? `<div style="font-size:0.85rem;color:var(--text-secondary);margin-top:4px;">${escapeHtml(f.description)}</div>` : ''}
+                        </div>
+                        <div class="actions">
+                            <button class="del" onclick="deleteFriend('${f.id}')">删除</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error('加载友链失败', e);
+            }
+        }
+
+        async function addFriend() {
+            const name = document.getElementById('friendName').value.trim();
+            const url = document.getElementById('friendUrl').value.trim();
+            const avatar = document.getElementById('friendAvatar').value.trim();
+            const description = document.getElementById('friendDesc').value.trim();
+            if (!name || !url) { alert('名称和链接不能为空'); return; }
+            try {
+                await fetch('/api/friends', {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify({ name, url, avatar, description })
+                });
+                document.getElementById('friendName').value = '';
+                document.getElementById('friendUrl').value = '';
+                document.getElementById('friendAvatar').value = '';
+                document.getElementById('friendDesc').value = '';
+                loadFriendsManager();
+            } catch (e) {
+                alert('添加失败');
+            }
+        }
+
+        async function deleteFriend(id) {
+            if (!confirm('确定删除这个友链吗？')) return;
+            try {
+                await fetch(`/api/friends/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'X-Auth-Token': getToken() || '' }
+                });
+                loadFriendsManager();
+            } catch (e) {
+                alert('删除失败');
+            }
+        }
+
+        async function loadSiteConfig() {
+            try {
+                const res = await fetch('/api/config');
+                const config = await res.json();
+                document.getElementById('configSiteName').value = config.siteName || '';
+                document.getElementById('configSiteDesc').value = config.siteDesc || '';
+                document.getElementById('configAuthor').value = config.author || '';
+                document.getElementById('configSiteUrl').value = config.siteUrl || '';
+                document.getElementById('configFooter').value = config.footer || '';
+            } catch (e) {
+                console.error('加载配置失败', e);
+            }
+        }
+
+        async function saveConfig() {
+            const config = {
+                siteName: document.getElementById('configSiteName').value.trim(),
+                siteDesc: document.getElementById('configSiteDesc').value.trim(),
+                author: document.getElementById('configAuthor').value.trim(),
+                siteUrl: document.getElementById('configSiteUrl').value.trim(),
+                footer: document.getElementById('configFooter').value.trim()
+            };
+            try {
+                await fetch('/api/config', {
+                    method: 'PUT',
+                    headers: authHeaders(),
+                    body: JSON.stringify(config)
+                });
+                alert('设置已保存');
+            } catch (e) {
+                alert('保存失败');
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatDate(dateStr) {
+            const d = new Date(dateStr);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        (async function init() {
+            if (!await checkAuth()) return;
+            loadConfig();
+            loadPost();
+        })();
+    </script>
+</body>
+</html>
