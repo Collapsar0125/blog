@@ -1,200 +1,200 @@
 <div align="center">
 
-# 📝 Personal Blog
+# 📝 个人博客系统
 
-### A Lightweight Blog System Built with Node.js
+### 基于 Node.js 的轻量级博客
 
 [![Node.js](https://img.shields.io/badge/Node.js-v16+-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
 [![Express](https://img.shields.io/badge/Express-v4.18-000000?style=flat-square&logo=express&logoColor=white)](https://expressjs.com)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
-[**Live Demo**](http://localhost:3000) · [**Report Bug**](https://github.com/Collapsar0125/blog/issues) · [**Request Feature**](https://github.com/Collapsar0125/blog/issues)
+[**在线演示**](http://localhost:3000) · [**提交 Bug**](https://github.com/Collapsar0125/blog/issues) · [**功能建议**](https://github.com/Collapsar0125/blog/issues)
 
 </div>
 
 ---
 
-## ✨ Features
+## ✨ 功能特性
 
 <table>
 <tr>
 <td width="50%">
 
-**📝 Content Management**
-- Markdown editor with live preview
-- Pin & feature important posts
-- Tag & category system
-- Cover image support
+**📝 内容管理**
+- Markdown 编辑器
+- 文章置顶与精选
+- 标签与分类系统
+- 封面图片支持
 
 </td>
 <td width="50%">
 
-**💬 Social Features**
-- Visitor comments
-- Friend links page
-- View counter
-- RSS & Sitemap
+**💬 互动功能**
+- 访客评论系统
+- 友情链接页面
+- 文章浏览统计
+- RSS 与站点地图
 
 </td>
 </tr>
 <tr>
 <td>
 
-**🔐 Admin Panel**
-- Secure login system
-- Post CRUD operations
-- Comment moderation
-- Site configuration
+**🔐 后台管理**
+- 安全登录验证
+- 文章增删改查
+- 评论审核管理
+- 站点信息配置
 
 </td>
 <td>
 
-**💾 Storage**
-- No database required
-- JSON file storage
-- Auto data backup
-- Easy migration
+**💾 数据存储**
+- 无需数据库
+- JSON 文件存储
+- 自动数据备份
+- 迁移简单方便
 
 </td>
 </tr>
 </table>
 
-## 🚀 Quick Start
+## 🚀 快速开始
 
-### Prerequisites
+### 环境要求
 
-- [Node.js](https://nodejs.org/) 16 or higher
-- npm or yarn
+- [Node.js](https://nodejs.org/) 16 或更高版本
+- npm 或 yarn
 
-### Installation
+### 安装运行
 
 ```bash
-# Clone the repository
+# 克隆仓库
 git clone https://github.com/Collapsar0125/blog.git
 
-# Navigate to project directory
+# 进入项目目录
 cd blog
 
-# Install dependencies
+# 安装依赖
 npm install
 
-# Start the server
+# 启动服务
 npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser 🎉
+打开浏览器访问 [http://localhost:3000](http://localhost:3000) 🎉
 
-## 🔑 Default Credentials
+## 🔑 默认账号
 
-| Field | Value |
-|-------|-------|
-| Username | `zy` |
-| Password | `123` |
+| 字段 | 值 |
+|------|-----|
+| 用户名 | `zy` |
+| 密码 | `123` |
 
-> ⚠️ **Important**: Change the default credentials in `server.js` before deploying to production!
+> ⚠️ **重要提示**：部署到生产环境前，请修改 `server.js` 中的默认账号密码！
 
-## 📂 Project Structure
+## 📂 项目结构
 
 ```
 blog/
-├── 📄 server.js            # Express server & API routes
-├── 📦 package.json         # Dependencies
+├── 📄 server.js            # Express 服务与 API 路由
+├── 📦 package.json         # 项目依赖配置
 │
-├── 📁 public/              # Frontend assets
-│   ├── 🏠 index.html       # Homepage
-│   ├── 📄 post.html        # Single post view
-│   ├── 🔐 login.html       # Login page
-│   ├── ⚙️ admin.html       # Admin dashboard
-│   ├── 👥 friends.html     # Friend links
-│   ├── 🎨 css/             # Stylesheets
-│   ├── 📜 js/              # JavaScript files
-│   └── 📸 uploads/         # Uploaded images
+├── 📁 public/              # 前端静态资源
+│   ├── 🏠 index.html       # 首页
+│   ├── 📄 post.html        # 文章详情页
+│   ├── 🔐 login.html       # 登录页面
+│   ├── ⚙️ admin.html       # 后台管理面板
+│   ├── 👥 friends.html     # 友情链接页
+│   ├── 🎨 css/             # 样式文件
+│   ├── 📜 js/              # 脚本文件
+│   └── 📸 uploads/         # 上传的图片
 │
-└── 📁 data/                # Application data (auto-created)
-    ├── 📝 posts/           # Blog posts (JSON)
-    ├── 💬 comments/        # Comments (JSON)
-    ├── 👥 friends.json     # Friend links
-    └── ⚙️ config.json      # Site configuration
+└── 📁 data/                # 应用数据（自动创建）
+    ├── 📝 posts/           # 博客文章（JSON）
+    ├── 💬 comments/        # 评论数据（JSON）
+    ├── 👥 friends.json     # 友情链接
+    └── ⚙️ config.json      # 站点配置
 ```
 
-## 📡 API Reference
+## 📡 API 接口文档
 
 <details>
-<summary><strong>📝 Posts</strong></summary>
+<summary><strong>📝 文章接口</strong></summary>
 
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| `GET` | `/api/posts` | List all posts | ❌ |
-| `GET` | `/api/posts/:id` | Get single post | ❌ |
-| `POST` | `/api/posts` | Create post | ✅ |
-| `PUT` | `/api/posts/:id` | Update post | ✅ |
-| `DELETE` | `/api/posts/:id` | Delete post | ✅ |
+| 方法 | 接口 | 说明 | 需登录 |
+|------|------|------|--------|
+| `GET` | `/api/posts` | 获取文章列表 | ❌ |
+| `GET` | `/api/posts/:id` | 获取文章详情 | ❌ |
+| `POST` | `/api/posts` | 创建文章 | ✅ |
+| `PUT` | `/api/posts/:id` | 更新文章 | ✅ |
+| `DELETE` | `/api/posts/:id` | 删除文章 | ✅ |
 
-**Query Parameters for GET /api/posts:**
-- `page` - Page number (default: 1)
-- `limit` - Items per page (default: 10)
-- `tag` - Filter by tag
-- `category` - Filter by category
-- `search` - Search in title & content
+**查询参数 (GET /api/posts)：**
+- `page` - 页码（默认：1）
+- `limit` - 每页数量（默认：10）
+- `tag` - 按标签筛选
+- `category` - 按分类筛选
+- `search` - 搜索标题和内容
 
 </details>
 
 <details>
-<summary><strong>💬 Comments</strong></summary>
+<summary><strong>💬 评论接口</strong></summary>
 
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| `GET` | `/api/comments/:postId` | Get comments | ❌ |
-| `POST` | `/api/comments/:postId` | Add comment | ❌ |
-| `DELETE` | `/api/comments/:postId/:id` | Delete comment | ✅ |
-
-</details>
-
-<details>
-<summary><strong>👥 Friends</strong></summary>
-
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| `GET` | `/api/friends` | List friends | ❌ |
-| `POST` | `/api/friends` | Add friend | ✅ |
-| `PUT` | `/api/friends/:id` | Update friend | ✅ |
-| `DELETE` | `/api/friends/:id` | Remove friend | ✅ |
+| 方法 | 接口 | 说明 | 需登录 |
+|------|------|------|--------|
+| `GET` | `/api/comments/:postId` | 获取评论列表 | ❌ |
+| `POST` | `/api/comments/:postId` | 发表评论 | ❌ |
+| `DELETE` | `/api/comments/:postId/:id` | 删除评论 | ✅ |
 
 </details>
 
 <details>
-<summary><strong>⚙️ Other</strong></summary>
+<summary><strong>👥 友链接口</strong></summary>
 
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| `POST` | `/api/login` | Login | ❌ |
-| `POST` | `/api/logout` | Logout | ❌ |
-| `GET` | `/api/config` | Get site config | ❌ |
-| `PUT` | `/api/config` | Update config | ✅ |
-| `GET` | `/api/tags` | List all tags | ❌ |
-| `GET` | `/api/categories` | List all categories | ❌ |
-| `GET` | `/sitemap.xml` | SEO sitemap | ❌ |
-| `GET` | `/feed.xml` | RSS feed | ❌ |
+| 方法 | 接口 | 说明 | 需登录 |
+|------|------|------|--------|
+| `GET` | `/api/friends` | 获取友链列表 | ❌ |
+| `POST` | `/api/friends` | 添加友链 | ✅ |
+| `PUT` | `/api/friends/:id` | 更新友链 | ✅ |
+| `DELETE` | `/api/friends/:id` | 删除友链 | ✅ |
 
 </details>
 
-## 🛠️ Built With
+<details>
+<summary><strong>⚙️ 其他接口</strong></summary>
 
-- **Backend**: [Express.js](https://expressjs.com/) - Fast, unopinionated web framework
-- **Markdown**: [Marked](https://github.com/markedjs/marked) - Markdown parser
-- **File Upload**: [Multer](https://github.com/expressjs/multer) - Multipart form handling
-- **UUID**: [uuid](https://github.com/uuidjs/uuid) - Unique ID generation
+| 方法 | 接口 | 说明 | 需登录 |
+|------|------|------|--------|
+| `POST` | `/api/login` | 用户登录 | ❌ |
+| `POST` | `/api/logout` | 用户登出 | ❌ |
+| `GET` | `/api/config` | 获取站点配置 | ❌ |
+| `PUT` | `/api/config` | 更新站点配置 | ✅ |
+| `GET` | `/api/tags` | 获取标签列表 | ❌ |
+| `GET` | `/api/categories` | 获取分类列表 | ❌ |
+| `GET` | `/sitemap.xml` | SEO 站点地图 | ❌ |
+| `GET` | `/feed.xml` | RSS 订阅源 | ❌ |
 
-## 📄 License
+</details>
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## 🛠️ 技术栈
+
+- **后端框架**：[Express.js](https://expressjs.com/) - 快速、灵活的 Web 框架
+- **Markdown 解析**：[Marked](https://github.com/markedjs/marked) - 高性能 Markdown 解析器
+- **文件上传**：[Multer](https://github.com/expressjs/multer) - 处理 multipart 表单数据
+- **唯一标识**：[uuid](https://github.com/uuidjs/uuid) - 生成唯一 ID
+
+## 📄 开源协议
+
+本项目基于 MIT 协议开源，详情请查看 [LICENSE](LICENSE) 文件。
 
 ---
 
 <div align="center">
 
-**Made with ❤️ by [Collapsar0125](https://github.com/Collapsar0125)**
+**由 [Collapsar0125](https://github.com/Collapsar0125) 精心打造**
 
-If this project helps you, please consider giving it a ⭐
+如果这个项目对你有帮助，请考虑给个 ⭐ 支持一下
 
 </div>
